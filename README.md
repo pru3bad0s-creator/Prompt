@@ -15,7 +15,10 @@ Desarrollo incremental por funcionalidades verticales, guiado por requisitos ver
 - Referencias a IDs de hilos, advertencias cuando falta contexto y exportación futura.
 
 ## Stack
-FastAPI + SQLAlchemy + PostgreSQL/SQLite; React + TypeScript + Vite; Docker Compose; GitHub Actions.
+FastAPI + SQLAlchemy + PostgreSQL/SQLite; React + TypeScript + Vite; Docker Compose; GitHub Actions. Para HomeDroid Deployments se utiliza despliegue nativo sin Docker, con frontend estático y API Python en dos servicios.
+
+## Despliegue en HomeDroid (sin Docker)
+Seguir [Guía HomeDroid Deployments](docs/HOMEDROID_DEPLOYMENT.md). Se crean dos deployments desde esta misma rama: frontend estático y backend Python. La guía incluye comandos de build/start, puertos, variables de entorno y validación. El backend usa SQLite en almacenamiento persistente del servidor.
 
 ## Local
 Copiar `.env.example` a `.env`, establecer contraseñas fuertes y ejecutar `docker compose up --build`. Web: http://localhost:8080. API: http://localhost:8000/docs.
@@ -23,4 +26,4 @@ Copiar `.env.example` a `.env`, establecer contraseñas fuertes y ejecutar `dock
 ## Privacidad
 La importación es manual. No se envían hilos a un proveedor salvo al solicitar generación explícitamente. No guardar claves en el frontend ni en el repositorio. Usar historiales anonimizados. La versión inicial no incorpora autenticación multiusuario; desplegar con acceso restringido hasta añadirla.
 
-Ver [metodología](docs/METHODOLOGY.md) y [despliegue](docs/DEPLOYMENT.md).
+Ver [metodología](docs/METHODOLOGY.md), [despliegue general](docs/DEPLOYMENT.md) y [despliegue HomeDroid](docs/HOMEDROID_DEPLOYMENT.md).
