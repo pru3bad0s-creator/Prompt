@@ -16,11 +16,17 @@ La aplicación publicada es **HTML + CSS + JavaScript nativo** en `index.html`. 
 - Importación de históricos TXT, Markdown y JSON.
 - Selección de conversaciones para incorporarlas como contexto adicional al generador.
 - Construcción de borradores de respuesta a partir de hilos seleccionados.
+- Guardado manual de prompts generados y respuestas formuladas en un histórico separado, con copia, eliminación y exportación.
+- Diagnóstico local de la aplicación y prueba opcional de un endpoint externo `GET /health`.
 - Exportación e importación de respaldos JSON.
 
 ## Alcance del generador
 
-Las tres alternativas se construyen localmente mediante plantillas estructuradas; no se invoca un modelo generativo ni se envía información a servicios externos. El usuario puede copiar el prompt resultante y utilizarlo en el modelo IA que prefiera. Esta modalidad mantiene el deployment sin requisitos de instalación ni API keys.
+Las tres alternativas se construyen localmente mediante plantillas estructuradas; no se invoca un modelo generativo ni se envía información a servicios externos. El usuario puede copiar el prompt resultante y utilizarlo en el modelo IA que prefiera. Esta modalidad mantiene el deployment sin requisitos de instalación ni API keys. Las respuestas se construyen mediante reglas y plantillas locales, no por comprensión semántica de un modelo IA.
+
+## API y estado del servicio
+
+La interfaz estática puede consumir una API HTTP externa si existe un backend accesible, con CORS habilitado y autenticación segura. Sin embargo, este deployment **no expone por sí mismo endpoints API**: el HTML estático no ejecuta procesos de servidor. La pantalla «Historial y salud» permite probar un endpoint `GET /health` externo; el diagnóstico local solo verifica que la interfaz y el almacenamiento del navegador estén disponibles. La especificación de referencia y los endpoints recomendados están en [docs/API.md](docs/API.md). No se deben guardar secretos o API keys en el JavaScript del navegador.
 
 ## Datos y privacidad
 
