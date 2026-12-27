@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {BookOpen,MessageSquareText,Upload,WandSparkles,Search,Sparkles,AlertCircle} from 'lucide-react'
-const API=import.meta.env.VITE_API_URL||'http://localhost:8000'
+const API=''
 type Prompt={id:number;title:string;content:string;category:string;version:number;created_at:string}
 type Thread={id:number;title:string;excerpt:string;category:string;created_at:string}
 export default function App(){
