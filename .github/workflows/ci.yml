@@ -26,4 +26,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check HomeDroid deployment scripts syntax
-        run: sh -n scripts/homedroid-build-web.sh scripts/homedroid-build-api.sh scripts/homedroid-start-api.sh
+        run: sh -n scripts/homedroid-build.sh scripts/homedroid-start.sh scripts/homedroid-build-web.sh scripts/homedroid-build-api.sh scripts/homedroid-start-api.sh
