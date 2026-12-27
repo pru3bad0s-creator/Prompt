@@ -1,16 +1,22 @@
 #!/bin/sh
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+
+# HomeDroid's Python runtime is Alpine-based. Install all build tools in one
+# transaction; py3-pip is required because the base image does not include pip.
 if command -v apk >/dev/null 2>&1; then
-  apk add --no-cache nodejs npm
+  apk add --no-cache python3 py3-pip nodejs npm
 else
-  echo "No se encontró apk para instalar Node.js/npm en el runtime HomeDroid." >&2
+  echo "No se encontró apk; este script requiere un runtime Alpine con apk." >&2
   exit 1
 fi
-python -m pip install --upgrade pip
-python -m pip install -r "$ROOT/backend/requirements.txt"
+
+PYTHON_BIN=$(command -v python3 || command -v python)
+"$PYTHON_BIN" -m pip install --disable-pip-version-check --no-cache-dir -r "$ROOT/backend/requirements.txt"
+
 cd "$ROOT/frontend"
-npm install
+npm install --no-audit --no-fund
 npm run build
+
 rm -rf "$ROOT/backend/dist"
 cp -R "$ROOT/frontend/dist" "$ROOT/backend/dist"
