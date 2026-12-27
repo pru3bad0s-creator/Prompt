@@ -1,25 +1,27 @@
 # Prompt Studio
 
-Plataforma web para formular, categorizar, versionar y reutilizar prompts, importar históricos de conversaciones y redactar respuestas a partir de hilos seleccionados.
+Aplicación web autónoma para crear, categorizar, versionar y reutilizar prompts; importar históricos de conversaciones y preparar borradores usando hilos seleccionados.
 
-## Metodología
-Desarrollo incremental por funcionalidades verticales, guiado por requisitos verificables, contratos API, pruebas automatizadas, revisión de seguridad y documentación. El ciclo de cada incremento es: especificar → modelar → implementar → probar → revisar → documentar.
+## Implementación
+
+La aplicación publicada es **HTML + CSS + JavaScript nativo** en `index.html`. No requiere Node.js, Python, pip, npm, paquetes, compilación, base de datos, backend ni claves API. Se ejecuta directamente en el navegador desde el servicio de archivos estáticos de HomeDroid Deployments.
 
 ## Funciones
-- Biblioteca de prompts, categorías, etiquetas, búsqueda y versiones.
-- Constructor de prompts con rol, objetivo, contexto, restricciones, formato y criterios de calidad.
-- Importación manual de historiales TXT, Markdown y JSON.
-- Clasificación automática inicial por reglas, con categoría y confianza sugerida.
+
+- Biblioteca local de prompts con categorías, etiquetas, búsqueda y versiones.
+- Edición y eliminación de prompts.
+- Importación de conversaciones TXT, Markdown y JSON.
+- Clasificación inicial orientativa de históricos mediante reglas locales.
 - Selección de hilos para construir el contexto de una respuesta.
-- Generación bajo acción explícita mediante proveedor OpenAI-compatible opcional.
+- Construcción de borradores estructurados sin conexión a un proveedor IA.
+- Exportación e importación de respaldos JSON.
 
-## Stack
-FastAPI + SQLAlchemy + PostgreSQL/SQLite; React + TypeScript + Vite; GitHub Actions. El backend sirve también el frontend compilado desde el mismo origen.
+## Datos y privacidad
 
-## HomeDroid Deployments: un solo servicio, sin Docker
-Usar un único deployment con Runtime **Python**, puerto **3003**, build `sh scripts/homedroid-build.sh` y start `sh scripts/homedroid-start.sh`. Guía: [despliegue HomeDroid](docs/HOMEDROID_DEPLOYMENT.md). No se crea un deployment Static independiente y no se requiere configurar CORS ni `VITE_API_URL`.
+Los datos se guardan en `localStorage` del navegador. No se transmiten a un servidor y no se sincronizan entre dispositivos o navegadores. Exporta respaldos periódicos desde la biblioteca. La función de borradores organiza instrucciones y contexto, pero no genera texto mediante un modelo de IA.
 
-## Privacidad
-La importación es manual. No se envían hilos a un proveedor salvo al solicitar generación explícitamente. No guardar claves en el frontend ni en el repositorio. La versión inicial no incorpora autenticación multiusuario; desplegar con acceso restringido hasta añadirla.
+## HomeDroid Deployments
 
-Ver [metodología](docs/METHODOLOGY.md), [despliegue general](docs/DEPLOYMENT.md) y [despliegue HomeDroid](docs/HOMEDROID_DEPLOYMENT.md).
+Usar un único deployment **Static**, puerto **3003**, con la raíz del repositorio como directorio publicado. No configurar comandos de build ni start. Consulta [la guía de despliegue](docs/HOMEDROID_DEPLOYMENT.md).
+
+Los directorios `backend/` y `frontend/` conservan el prototipo anterior y ya no forman parte de la aplicación publicada. No instalar ni ejecutar sus dependencias para este deployment.
