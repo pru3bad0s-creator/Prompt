@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "service": "prompt-studio-static",
+  "mode": "static",
+  "api_backend": false,
+  "checks": {
+    "static_file": "ok",
+    "server_side_api": "not_configured"
+  },
+  "message": "Static site is being served. This endpoint confirms static availability only."
+}
