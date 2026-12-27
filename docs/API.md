@@ -2,11 +2,11 @@
 
 ## Estado actual
 
-La versión desplegada en HomeDroid es una aplicación **Static**. El navegador puede consumir servicios HTTP externos, pero el deployment estático no crea un servidor ni publica endpoints propios. El botón «Comprobar API» realiza una consulta desde el navegador a una URL de salud indicada por el operador.
+La versión desplegada en HomeDroid es una aplicación **Static**. Se añadió el recurso estático `GET /health` (archivo raíz `health`) para comprobar que el servidor de archivos entrega la aplicación. Su respuesta identifica `mode: static` y `api_backend: false`: no es un proceso backend ni una API de datos. El navegador también puede consumir servicios HTTP externos; el botón «Comprobar API» consulta la URL configurada, con timeout de 8 segundos y muestra estado HTTP, latencia y cuerpo.
 
 La interfaz y sus datos locales no requieren API. Para compartir datos entre dispositivos, integrar modelos IA o exponer Prompt Studio a otras aplicaciones, se necesita desplegar un backend independiente.
 
-## Contrato recomendado para un backend futuro
+## Endpoint disponible en el deployment estático\n\n`GET http://<HOST>:3003/health` devuelve JSON estático con `status: ok`, `service: prompt-studio-static`, `mode: static` y `api_backend: false`. Este recurso verifica disponibilidad de archivos estáticos; no mide base de datos, IA ni lógica de negocio. Al ser una respuesta estática, no genera timestamp dinámico ni realiza comprobaciones internas del proceso.\n\n## Contrato recomendado para un backend futuro
 
 Base URL de ejemplo: `https://prompt-api.example.com/api/v1`
 
