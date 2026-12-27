@@ -1,10 +1,10 @@
-# HomeDroid Deployments: servicio único (puerto 3003)
+# HomeDroid Deployments: Prompt Studio estático
 
-Prompt Studio se publica como **un solo deployment Python**. FastAPI atiende tanto la API (`/api/...`) como la aplicación React compilada (raíz `/`). No se crea un deployment Static separado y no se utiliza Docker.
+Prompt Studio se publica como un único servicio de archivos estáticos. La aplicación activa está en `/index.html` y utiliza HTML, CSS y JavaScript nativos del navegador.
 
-## Configuración del deployment
+## Configuración
 
-En HomeDroid → Deployments → New deployment:
+En HomeDroid → Deployments → crear o editar el deployment:
 
 | Campo | Valor |
 |---|---|
@@ -12,34 +12,34 @@ En HomeDroid → Deployments → New deployment:
 | Source | Git |
 | Repository | https://github.com/pru3bad0s-creator/Prompt.git |
 | Branch | main |
-| Runtime | Python |
+| Runtime | Static |
 | Port | 3003 |
-| Build command | `sh scripts/homedroid-build.sh` |
-| Start command | `sh scripts/homedroid-start.sh` |
+| Root / Publish directory | `/` o raíz del repositorio |
+| Build command | Vacío / ninguno |
+| Start command | Vacío / ninguno |
 
-No configures `VITE_API_URL` ni `CORS_ORIGINS`: el navegador usa rutas relativas y frontend/API comparten origen.
+No seleccionar Python, Node.js ni Docker. No ejecutar scripts de instalación. El servidor estático (Caddy) debe servir el archivo raíz `index.html`.
 
-## Variables opcionales
+## Funcionalidades y limitaciones
 
-- `AI_BASE_URL`: URL base de un proveedor compatible con OpenAI.
-- `AI_API_KEY`: clave secreta del proveedor.
-- `AI_MODEL`: identificador del modelo.
-- `DATABASE_URL`: opcional; por defecto SQLite en `/var/lib/prompt-studio/prompt_studio.db`.
+- Biblioteca de prompts, categorías, etiquetas, búsqueda, edición y versiones.
+- Importación local de archivos TXT, Markdown y JSON.
+- Selección de históricos y construcción de un borrador estructurado.
+- Exportación/restauración de respaldos JSON.
+- No requiere backend, base de datos, API key ni dependencias externas.
+- Los datos viven en el almacenamiento local del navegador. No se sincronizan entre dispositivos ni se comparten entre usuarios.
+- La herramienta prepara un borrador con instrucciones y contexto; no ejecuta inferencia de IA ni llama a un proveedor externo.
 
-El directorio `/var/lib/prompt-studio` debe ser persistente y escribible por el proceso. Si HomeDroid ofrece almacenamiento persistente, asígnalo a esa ruta.
+## Validación después del despliegue
 
-## Validación
+1. Abrir `http://<IP-LAN-HOMEDROID>:3003/` y comprobar que aparece Prompt Studio.
+2. Crear un prompt, editarlo y verificar que su versión aumenta.
+3. Importar un TXT/Markdown/JSON y comprobar que aparece en Históricos.
+4. Seleccionar un hilo y construir un borrador.
+5. Exportar el respaldo JSON y comprobar que puede restaurarse.
 
-Después de que el deployment termine correctamente:
-1. Abrir `http://<IP-LAN-HOMEDROID>:3003/`; debe cargar Prompt Studio.
-2. Abrir `http://<IP-LAN-HOMEDROID>:3003/health`; debe devolver JSON con `"status":"ok"`.
-3. Abrir `http://<IP-LAN-HOMEDROID>:3003/docs`; debe mostrar Swagger de FastAPI.
-4. Guardar un prompt y recargar la página; debe seguir en la biblioteca.
-5. Importar un archivo TXT, Markdown o JSON y comprobar que aparece en Históricos.
-6. Probar generación IA solo si se configuró un proveedor y sus variables.
+La modificación en GitHub no demuestra que HomeDroid ya haya desplegado la versión. Confirmar el resultado en la interfaz de Deployments y en el navegador. Si sigue apareciendo el mensaje de configuración de Python, cambiar el Runtime a Static y eliminar los comandos de build/start. Si Caddy devuelve 404, revisar que el directorio publicado sea la raíz del repositorio y que allí exista `index.html`.
 
-La URL con la IP LAN solo funciona desde dispositivos con conectividad a esa red. La guía no certifica que el deployment ya esté creado o activo; la prueba final debe hacerse en HomeDroid y revisar sus logs.
+## Persistencia y seguridad
 
-## Seguridad
-
-La versión actual no incorpora autenticación multiusuario ni aislamiento por usuario. Mantén el servicio dentro de una LAN confiable o VPN privada. No lo expongas a Internet sin autenticación, autorización, limitación de solicitudes y HTTPS. Nunca guardes la clave IA en el frontend ni en Git.
+El almacenamiento local depende del navegador y del dispositivo. Borrar los datos del sitio puede eliminar los prompts e históricos; exporta respaldos. No es una biblioteca multiusuario ni un servicio de almacenamiento centralizado. La IP LAN solo será accesible desde dispositivos con conectividad a esa red.
