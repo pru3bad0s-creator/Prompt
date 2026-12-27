@@ -1,29 +1,28 @@
-name: CI
+name: Static application checks
 on:
   push:
     branches: ["**"]
   pull_request:
     branches: [main]
 jobs:
-  backend-tests:
+  static-app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -r backend/requirements-dev.txt
-      - run: cd backend && pytest -q
-  frontend-build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: "22"}
-      - run: cd frontend && npm install
-      - run: cd frontend && npm run build
-  homedroid-scripts:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check HomeDroid deployment scripts syntax
-        run: sh -n scripts/homedroid-build.sh scripts/homedroid-start.sh scripts/homedroid-build-web.sh scripts/homedroid-build-api.sh scripts/homedroid-start-api.sh
+      - name: Verify standalone entry point
+        run: test -s index.html
+      - name: Validate embedded JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error('No se encontró JavaScript en index.html');
+          for (const match of scripts) new Function(match[1]);
+          console.log('JavaScript syntax OK');
+          NODE
+      - name: Ensure deployment has no build/start scripts configured in docs
+        run: |
+          grep -q 'Runtime | Static' docs/HOMEDROID_DEPLOYMENT.md
+          grep -q 'Build command | Vacío / ninguno' docs/HOMEDROID_DEPLOYMENT.md
+          grep -q 'Start command | Vacío / ninguno' docs/HOMEDROID_DEPLOYMENT.md
