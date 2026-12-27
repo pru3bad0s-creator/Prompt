@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -64,3 +66,9 @@ async def generate_response(payload: GenerateRequest, db: Session = Depends(get_
     context = "\\n\\n".join(f"[Hilo ID {t.id} | {t.title} | {t.category}]\\n{t.content}" for t in threads)
     answer, model, warning = await generate(payload.question, context, payload.instructions)
     return GenerateOut(answer=answer, model=model, source_thread_ids=[t.id for t in threads], warning=warning)
+
+
+# Serve the compiled React SPA from the same origin after registering API routes.
+_frontend_dist = Path(__file__).resolve().parents[2] / "dist"
+if _frontend_dist.is_dir():
+    app.mount("/", StaticFiles(directory=str(_frontend_dist), html=True), name="frontend")
