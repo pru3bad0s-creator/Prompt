@@ -69,6 +69,6 @@ async def generate_response(payload: GenerateRequest, db: Session = Depends(get_
 
 
 # Serve the compiled React SPA from the same origin after registering API routes.
-_frontend_dist = Path(__file__).resolve().parents[2] / "dist"
+_frontend_dist = Path(__file__).resolve().parents[1] / "dist"
 if _frontend_dist.is_dir():
     app.mount("/", StaticFiles(directory=str(_frontend_dist), html=True), name="frontend")
