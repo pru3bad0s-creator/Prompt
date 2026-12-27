@@ -21,3 +21,9 @@ jobs:
         with: {node-version: "22"}
       - run: cd frontend && npm install
       - run: cd frontend && npm run build
+  homedroid-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HomeDroid deployment scripts syntax
+        run: sh -n scripts/homedroid-build-web.sh scripts/homedroid-build-api.sh scripts/homedroid-start-api.sh
