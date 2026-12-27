@@ -29,8 +29,8 @@ En HomeDroid → Deployments → New deployment:
 | Branch | `main` |
 | Runtime | `Python` |
 | Port | `3004` |
-| Build command | `cd backend && python -m venv .venv && .venv/bin/pip install -r requirements.txt` |
-| Start command | `cd backend && mkdir -p /var/lib/prompt-studio && export DATABASE_URL=sqlite:////var/lib/prompt-studio/prompt_studio.db && exec .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port "$PORT"` |
+| Build command | `sh scripts/homedroid-build-api.sh` |
+| Start command | `sh scripts/homedroid-start-api.sh` |
 
 Variables de entorno del deployment API:
 
@@ -55,7 +55,7 @@ Crear un segundo deployment con el mismo repositorio:
 | Branch | `main` |
 | Runtime | `Static` |
 | Port | `3003` |
-| Build command | `apk add --no-cache nodejs npm && cd frontend && npm install && npm run build && cd .. && rm -rf dist && cp -R frontend/dist dist` |
+| Build command | `sh scripts/homedroid-build-web.sh` |
 | Start command | Dejar vacío; el runtime Static de HomeDroid sirve el directorio `dist`. |
 
 Variable de entorno del deployment Web:
