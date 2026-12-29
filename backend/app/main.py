@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import select, or_
@@ -13,7 +13,7 @@ from .services import classify, normalize_import, generate
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title=settings.app_name, version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in settings.cors_origins.split(",") if x.strip()], allow_credentials=True, allow_methods=["GET","POST"], allow_headers=["Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in settings.cors_origins.split(",") if x.strip()], allow_credentials=True, allow_methods=["GET","POST"], allow_headers=["Content-Type","X-AI-API-Key","X-AI-Base-URL","X-AI-Model"])
 
 @app.get("/health")
 def health():
@@ -58,13 +58,13 @@ def reclassify(thread_id: int, db: Session = Depends(get_db)):
     return {"id":thread.id,"category":thread.category,"confidence":confidence}
 
 @app.post("/api/generate", response_model=GenerateOut)
-async def generate_response(payload: GenerateRequest, db: Session = Depends(get_db)):
+async def generate_response(payload: GenerateRequest, db: Session = Depends(get_db), ai_api_key: str | None = Header(default=None, alias="X-AI-API-Key"), ai_base_url: str | None = Header(default=None, alias="X-AI-Base-URL"), ai_model: str | None = Header(default=None, alias="X-AI-Model")):
     threads = db.scalars(select(Thread).where(Thread.id.in_(payload.thread_ids))).all() if payload.thread_ids else []
     found = {t.id for t in threads}
     missing = sorted(set(payload.thread_ids) - found)
     if missing: raise HTTPException(404, f"Hilos no encontrados: {missing}")
     context = "\\n\\n".join(f"[Hilo ID {t.id} | {t.title} | {t.category}]\\n{t.content}" for t in threads)
-    answer, model, warning = await generate(payload.question, context, payload.instructions)
+    answer, model, warning = await generate(payload.question, context, payload.instructions, ai_base_url, ai_api_key, ai_model)
     return GenerateOut(answer=answer, model=model, source_thread_ids=[t.id for t in threads], warning=warning)
 
 
