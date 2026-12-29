@@ -41,8 +41,11 @@ def normalize_import(filename: str, content: str) -> str:
         return json.dumps(data, ensure_ascii=False, indent=2)
     return content
 
-async def generate(question: str, context: str, instructions: str):
-    if not (settings.ai_base_url and settings.ai_api_key and settings.ai_model):
+async def generate(question: str, context: str, instructions: str, ai_base_url: str | None = None, ai_api_key: str | None = None, ai_model: str | None = None):
+    base_url = (ai_base_url or settings.ai_base_url or '').strip()
+    api_key = (ai_api_key or settings.ai_api_key or '').strip()
+    model = (ai_model or settings.ai_model or '').strip()
+    if not (base_url and api_key and model):
         return (
             "Proveedor IA no configurado. El contexto está listo, pero no se generó una respuesta. Configure AI_BASE_URL, AI_API_KEY y AI_MODEL.",
             "sin-configurar",
@@ -60,10 +63,10 @@ async def generate(question: str, context: str, instructions: str):
     try:
         async with httpx.AsyncClient(timeout=60) as client:
             response = await client.post(
-                settings.ai_base_url.rstrip("/") + "/chat/completions",
-                headers={"Authorization": f"Bearer {settings.ai_api_key}"},
+                base_url.rstrip("/") + "/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
                 json={
-                    "model": settings.ai_model,
+                    "model": model,
                     "messages": [
                         {"role": "system", "content": system},
                         {"role": "user", "content": user}
@@ -75,10 +78,10 @@ async def generate(question: str, context: str, instructions: str):
             answer = response.json()["choices"][0]["message"]["content"]
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("Respuesta vacía")
-            return answer, settings.ai_model, None
+            return answer, model, None
     except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
         return (
             "No se pudo completar la generación. Revise proveedor y registros del servidor.",
-            settings.ai_model,
+            model,
             f"Error controlado del proveedor: {type(exc).__name__}."
         )
